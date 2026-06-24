@@ -1,0 +1,33 @@
+# Python编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境
+venv/
+ENV/
+env/
+.venv/
+
+# Streamlit secrets（敏感信息）
+.streamlit/secrets.toml
+
+# 环境变量
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 日志
+*.log
+
+# 构建/打包
+dist/
+build/
+*.egg-info/

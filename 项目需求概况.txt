@@ -1,0 +1,134 @@
+请帮我用 Python 的 Streamlit 框架开发一个名为“🤖 AI 智能聊天助手”的通用 Chatbot Web 应用。
+
+【项目定位】
+这是一个基于 DeepSeek API 的通用 AI 聊天助手，类似于一个轻量级的 ChatGPT。
+用户可以与 AI 进行自由、连续的多轮对话，AI 能记住完整的对话上下文。
+
+【核心功能】
+
+1. 多轮对话（核心功能）
+   - 使用 st.session_state 存储完整的对话历史
+   - 每次请求将完整历史发送给 API，实现上下文记忆
+   - 支持连续追问，AI 能联系之前的对话内容
+
+2. 对话管理
+   - 侧边栏提供“🔄 清空对话”按钮，一键重置
+   - 自动保留最近 30 条消息，防止 Token 溢出
+
+3. API 配置（侧边栏）
+   - API Key：优先读取 st.secrets，若无则显示密码输入框
+   - Base URL：默认为 https://api.deepseek.com/v1
+   - Model Name：默认为 deepseek-chat
+   - Temperature：滑块调节（0.0 - 1.5，步长 0.1）
+   - Max Tokens：滑块调节（256 - 4096，步长 256）
+
+4. 流式输出（提升体验）
+   - 调用 API 时开启 stream=True
+   - 使用 st.write_stream 实现打字机效果
+
+5. 便捷功能
+   - 输入框底部固定，方便连续输入
+   - 空输入提示，防止误发送
+   - 加载状态显示“AI 正在思考...”
+
+【API 接入与安全管理（最高优先级）】
+
+- 使用 DeepSeek API（兼容 OpenAI SDK）
+- 官方文档：https://api-docs.deepseek.com/
+- 密钥读取逻辑（双重保险）：
+  1. 优先读取 st.secrets["DEEPSEEK_API_KEY"]
+  2. 若无，侧边栏显示密码输入框，输入后存入 session_state，刷新即清空
+- Base URL：优先读取 st.secrets.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+- Model Name：优先读取 st.secrets.get("DEEPSEEK_MODEL", "deepseek-chat")
+
+【系统提示词（System Prompt）】
+
+使用一个通用、友好的系统提示词：
+"你是一位乐于助人的AI助手，请用中文回答用户的问题。你的回答要清晰、准确、有条理。"
+
+（如果用户有其他偏好，可以在侧边栏提供自定义 System Prompt 的输入框）
+
+【UI 视觉设计】
+
+- 全局背景：蓝紫色到粉色的渐变
+  linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)
+
+- 标题区域：
+  主标题："🤖 AI 智能聊天助手"
+  副标题："基于 DeepSeek 的智能对话助手"
+
+- 消息气泡：
+  用户消息：右对齐，背景 rgba(255, 255, 255, 0.25)，毛玻璃
+  AI 消息：左对齐，背景 rgba(255, 255, 255, 0.15)，毛玻璃
+
+- 所有卡片、输入框、按钮带有 border-radius: 15px 和 backdrop-filter: blur(10px)
+
+- 输入框固定在底部，使用 st.chat_input 或 st.text_input + st.button
+
+【项目规范化配置（必须包含）】
+
+请生成完整的项目目录，包含以下所有文件：
+
+📁 ai-chatbot/
+├── 📄 app.py                          # 主程序（全部功能）
+├── 📄 requirements.txt                # Python 依赖
+├── 📄 README.md                       # 项目说明文档
+├── 📄 .gitignore                      # Git 忽略配置
+├── 📁 .streamlit/
+│   ├── 📄 secrets.toml.example        # 密钥配置模板
+│   └── 📄 config.toml                 # Streamlit 运行配置
+├── 📄 .env.example                    # 环境变量模板
+├── 📄 run.bat                         # Windows 一键启动脚本
+└── 📄 run.sh                          # Linux/Mac 一键启动脚本
+
+各文件具体要求：
+
+【requirements.txt】
+streamlit>=1.28
+openai>=1.0.0
+python-dotenv>=1.0.0
+
+【.gitignore】
+忽略：venv/, __pycache__/, .streamlit/secrets.toml, .env, *.pyc, .DS_Store, *.log
+
+【.streamlit/secrets.toml.example】
+# 复制此文件为 secrets.toml 并填入真实密钥
+DEEPSEEK_API_KEY = "sk-your-deepseek-api-key-here"
+DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
+DEEPSEEK_MODEL = "deepseek-chat"
+
+【.streamlit/config.toml】
+[theme]
+base = "dark"
+primaryColor = "#764ba2"
+
+[server]
+port = 8501
+maxUploadSize = 5
+
+【README.md 必须包含】
+- 项目简介
+- 功能列表
+- 安装步骤（含 venv 创建、激活、依赖安装）
+- 配置说明（如何获取 DeepSeek API Key、如何配置 secrets.toml）
+- 使用说明
+- 常见问题
+
+【启动脚本】
+- run.bat（Windows）：自动创建 venv、安装依赖、启动应用
+- run.sh（Linux/Mac）：同上
+
+【代码要求】
+- 单文件 app.py，含详细中文注释
+- 使用 # ==== 模块名 ==== 分隔不同功能区块
+- API 调用封装在 call_llm() 函数中
+- 必须包含完善的错误处理（API Key 无效、网络超时、额度不足等）
+- 用户输入的 API Key 绝不写入日志或显示在界面上
+
+【额外安全提醒】
+请在代码注释和 README 中明确提醒用户：
+- 不要将 secrets.toml 提交到 Git
+- 不要在代码中硬编码 API Key
+- 建议使用环境变量或 st.secrets 管理密钥
+
+请生成完整的项目代码和所有配置文件，确保 clone 后只需几步就能运行。
